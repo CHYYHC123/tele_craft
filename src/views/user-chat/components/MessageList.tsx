@@ -3,6 +3,7 @@ import { CheckCheck } from 'lucide-react';
 
 import { cn } from '@/utils';
 import BotAvatar from '@/components/BotAvatar';
+import Skeleton from '@/components/Skeleton';
 import ChatAvatar from '@/views/user-chat/components/ChatAvatar';
 import type { ChatMessage } from '@/types/chat';
 import type { AvatarTone } from '@/views/user-chat/types';
@@ -92,7 +93,22 @@ const MessageList: FC<MessageListProps> = ({
       }}
       className="min-h-0 flex-1 overflow-y-auto px-6 py-4"
     >
-      {loading ? <p className="py-6 text-center text-sm text-[#8a90a0]">Loading...</p> : null}
+      {loading ? (
+        <div aria-hidden="true" className="space-y-3 py-2">
+          <div className="flex items-end gap-2">
+            <Skeleton className="size-9 shrink-0 rounded-full" />
+            <Skeleton className="h-12 w-3/5 rounded-2xl" />
+          </div>
+          <div className="flex flex-row-reverse items-end gap-2">
+            <Skeleton className="size-9 shrink-0 rounded-full" />
+            <Skeleton className="h-10 w-2/5 rounded-2xl" />
+          </div>
+          <div className="flex items-end gap-2">
+            <Skeleton className="size-9 shrink-0 rounded-full" />
+            <Skeleton className="h-10 w-1/2 rounded-2xl" />
+          </div>
+        </div>
+      ) : null}
 
       {hasMore ? (
         <div className="flex justify-center pb-2">

@@ -1,6 +1,7 @@
 import { useState, type DragEvent, type FC } from 'react';
 import { GripVertical, Plus, Trash2 } from 'lucide-react';
 
+import Skeleton from '@/components/Skeleton';
 import { cn } from '@/utils';
 import { DEFAULT_BUTTON_LABEL, MAX_BUTTONS_PER_ROW } from '@/views/content/button-menu/constants';
 import type { DropPlacement, MenuButtonItem, MenuRows } from '@/views/content/button-menu/types';
@@ -14,6 +15,8 @@ interface MenuPreviewProps {
   onRemove: (id: string) => void;
   onMove: (dragId: string, targetId: string, placement: DropPlacement) => void;
   onMoveToNewRow: (dragId: string) => void;
+  /** 按钮列表加载中：用骨架屏占位按钮行 */
+  loading?: boolean;
 }
 
 /** 手机输入栏下方的自定义按钮键盘（输入栏与底部横条由 PhonePreview 提供） */
@@ -26,6 +29,7 @@ const MenuPreview: FC<MenuPreviewProps> = ({
   onRemove,
   onMove,
   onMoveToNewRow,
+  loading = false,
 }) => {
   const [draggingId, setDraggingId] = useState<string | null>(null);
 
@@ -58,6 +62,16 @@ const MenuPreview: FC<MenuPreviewProps> = ({
     onMoveToNewRow(draggingId);
     setDraggingId(null);
   };
+
+  if (loading) {
+    return (
+      <div className="flex flex-col gap-1.5">
+        {[0, 1].map((index) => (
+          <Skeleton key={index} className="h-8 w-full rounded-xl bg-white" />
+        ))}
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-1.5">

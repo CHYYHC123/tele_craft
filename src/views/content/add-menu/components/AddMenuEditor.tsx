@@ -1,31 +1,38 @@
 import type { FC } from 'react';
 
 import PhonePreview from '@/components/PhonePreview';
+import Skeleton from '@/components/Skeleton';
 import type { BotMenu } from '@/types/bot';
 import { TELEGRAM_WALLPAPER_COLORS } from '@/utils/gradient';
 import EmptyMenuCard from '@/views/content/add-menu/components/EmptyMenuCard';
 import MenuComposer from '@/views/content/add-menu/components/MenuComposer';
 import MenuInformation from '@/views/content/add-menu/components/MenuInformation';
+import MenuInformationSkeleton from '@/views/content/add-menu/components/MenuInformationSkeleton';
 import MenuPopup from '@/views/content/add-menu/components/MenuPopup';
 import { useAddMenu } from '@/views/content/add-menu/hooks/useAddMenu';
 import { toMessageConfig } from '@/views/content/add-menu/utils';
 
 interface AddMenuEditorProps {
-  botId: string;
-  botName: string;
-  menus: BotMenu[];
+  botId: string | undefined;
+  botName: string | undefined;
+  /** 服务端已保存的菜单列表；尚未加载到时为 undefined */
+  menus: BotMenu[] | undefined;
+  /** Bot 或菜单加载中：只让渲染数据的位置显示骨架屏 */
+  loading: boolean;
 }
 
-/** 菜单编辑器。由页面在数据到位后挂载，并以 botId 为 key，切换 Bot 时丢掉草稿 */
-const AddMenuEditor: FC<AddMenuEditorProps> = ({ botId, botName, menus }) => {
-  const menu = useAddMenu(botId, menus);
+const EMPTY_MENUS: BotMenu[] = [];
+
+/** 菜单编辑器。以 botId 与数据是否到位为 key：切换 Bot 丢掉草稿，数据到位后用真实数据初始化 */
+const AddMenuEditor: FC<AddMenuEditorProps> = ({ botId, botName, menus, loading }) => {
+  const menu = useAddMenu(botId, menus ?? EMPTY_MENUS);
   const { selected } = menu;
 
   return (
     <div className="mt-5 flex flex-col items-start gap-6 lg:flex-row">
       <PhonePreview
         wallpaperColors={TELEGRAM_WALLPAPER_COLORS}
-        botName={botName}
+        botName={botName ?? <Skeleton className="mx-auto h-3 w-16" />}
         footer={<MenuComposer />}
       >
         <MenuPopup
@@ -36,10 +43,13 @@ const AddMenuEditor: FC<AddMenuEditorProps> = ({ botId, botName, menus }) => {
           onAdd={menu.addItem}
           onSelectPrevious={menu.selectPrevious}
           onRemove={menu.removeItem}
+          loading={loading}
         />
       </PhonePreview>
 
-      {selected ? (
+      {loading ? (
+        <MenuInformationSkeleton />
+      ) : selected ? (
         <MenuInformation
           item={toMessageConfig(selected)}
           publishing={menu.isSaving}

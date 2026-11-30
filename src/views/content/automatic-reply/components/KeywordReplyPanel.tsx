@@ -2,6 +2,7 @@ import { useState, type FC } from 'react';
 import { Search } from 'lucide-react';
 
 import Button from '@/components/Button';
+import Skeleton from '@/components/Skeleton';
 import { useUpdateBotAutoReply } from '@/hooks/useBots';
 import type { KeywordReplyRule } from '@/types/bot';
 import ReplyDialog from '@/views/content/automatic-reply/components/ReplyDialog';
@@ -16,11 +17,13 @@ interface DialogState {
 }
 
 interface KeywordReplyPanelProps {
-  botId: string;
+  botId: string | undefined;
   /** 服务端已保存的关键词总开关 */
   keywordEnabled: boolean;
   /** 服务端已保存的全部关键词规则 */
   replies: KeywordReplyRule[];
+  /** 数据加载中：规则列表与开关用骨架屏占位 */
+  loading: boolean;
 }
 
 const ACTION_CLASS = 'cursor-pointer text-[#2F6EFF] hover:underline disabled:opacity-50';
@@ -29,6 +32,7 @@ const KeywordReplyPanel: FC<KeywordReplyPanelProps> = ({
   botId,
   keywordEnabled,
   replies: saved,
+  loading,
 }) => {
   const [dialog, setDialog] = useState<DialogState | null>(null);
   const { mutate: updateAutoReply } = useUpdateBotAutoReply(botId);
@@ -41,6 +45,7 @@ const KeywordReplyPanel: FC<KeywordReplyPanelProps> = ({
         title="Automatic reply"
         description="Quickly set up automatic replies by editing content or keyword rules. Once you turn off auto-responses, it will take effect immediately for all users."
         checked={keywordEnabled}
+        loading={loading}
         onChange={(checked) => updateAutoReply({ keywordEnabled: checked })}
       />
 
@@ -56,7 +61,11 @@ const KeywordReplyPanel: FC<KeywordReplyPanelProps> = ({
               className="h-10 w-full rounded-full border border-[#e4e7ee] pr-4 pl-9 text-sm outline-none focus:border-[#2F6EFF]"
             />
           </label>
-          <Button className="rounded-lg" onClick={() => setDialog({ mode: 'add', reply: null })}>
+          <Button
+            className="rounded-lg"
+            disabled={loading}
+            onClick={() => setDialog({ mode: 'add', reply: null })}
+          >
             Add reply
           </Button>
         </div>
@@ -70,6 +79,21 @@ const KeywordReplyPanel: FC<KeywordReplyPanelProps> = ({
             </tr>
           </thead>
           <tbody>
+            {loading
+              ? [0, 1, 2].map((index) => (
+                  <tr key={index} className="border-b border-[#e4e7ee]">
+                    <td className="px-6 py-4 align-middle">
+                      <Skeleton className="h-4 w-24" />
+                    </td>
+                    <td className="px-3 py-4 align-middle">
+                      <Skeleton className="h-4 w-full max-w-sm" />
+                    </td>
+                    <td className="px-6 py-4 text-right align-middle">
+                      <Skeleton className="ml-auto h-4 w-32" />
+                    </td>
+                  </tr>
+                ))
+              : null}
             {replies.map((item) => (
               <tr key={item.id} className="border-b border-[#e4e7ee]">
                 <td className="px-6 py-4 align-middle">{formatKeywords(item.keywords)}</td>
@@ -107,7 +131,7 @@ const KeywordReplyPanel: FC<KeywordReplyPanelProps> = ({
           </tbody>
         </table>
 
-        {replies.length === 0 ? (
+        {!loading && replies.length === 0 ? (
           <p className="py-10 text-center text-sm text-[#8a90a0]">No replies found</p>
         ) : null}
       </section>

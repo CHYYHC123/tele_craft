@@ -62,6 +62,19 @@ describe('GraphicMessage', () => {
     resetMockStartMessages();
   });
 
+  it('数据加载中只在数据位置显示骨架屏，且不能保存；加载完成后可保存', async () => {
+    renderPage();
+
+    // 静态文案立即渲染，表单控件还没出现，保存按钮不可用
+    expect(screen.getByText('Update your images and content here')).toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: 'Description' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('switch', { name: 'Action button' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Save and publish' })).toBeDisabled();
+
+    await screen.findByRole('textbox', { name: 'Description' });
+    expect(screen.getByRole('button', { name: 'Save and publish' })).toBeEnabled();
+  });
+
   it('切换到文本消息后隐藏图片上传', async () => {
     renderPage();
 

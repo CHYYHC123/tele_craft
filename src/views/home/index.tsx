@@ -16,20 +16,16 @@ import { buildStatItems } from '@/views/home/utils';
 const Home: FC = () => {
   useAutoOpenAddBot();
   const selectedBotId = useBotStore((state) => state.selectedBotId);
-  const { data: bots = [] } = useBotsQuery();
+  const { data: bots = [], isLoading: isBotsLoading } = useBotsQuery();
   const currentBot = resolveCurrentBot(bots, selectedBotId);
-  const { data: stats } = useBotStatsQuery(currentBot?.id);
+  const { data: stats, isLoading: isStatsLoading } = useBotStatsQuery(currentBot?.id);
 
   return (
     <div className="flex flex-col gap-4">
-      {currentBot ? (
-        <>
-          <BotInfoBar bot={currentBot} />
-          <EditBotDialog bot={currentBot} />
-        </>
-      ) : null}
+      {currentBot || isBotsLoading ? <BotInfoBar bot={currentBot ?? undefined} /> : null}
+      {currentBot ? <EditBotDialog bot={currentBot} /> : null}
 
-      <StatCards items={buildStatItems(stats)} />
+      <StatCards items={buildStatItems(stats)} loading={isBotsLoading || isStatsLoading} />
 
       <div className="grid gap-4 lg:grid-cols-[2fr_3fr]">
         <TutorialBanner />
@@ -37,7 +33,7 @@ const Home: FC = () => {
       </div>
 
       {/* 以 botId 为 key：切换 Bot 时重置搜索与分页 */}
-      <UserInformation key={currentBot?.id} botId={currentBot?.id} />
+      <UserInformation key={currentBot?.id} botId={currentBot?.id} loading={isBotsLoading} />
     </div>
   );
 };

@@ -22,7 +22,7 @@ import {
 
 type ActionPatch = Partial<Pick<ActionButtonItem, 'name' | 'link'>>;
 
-export const useAddMenu = (botId: string, menus: BotMenu[]) => {
+export const useAddMenu = (botId: string | undefined, menus: BotMenu[]) => {
   const [items, setItems] = useState<MenuDraft[]>(() => menus.map(menuToDraft));
   const [selectedId, setSelectedId] = useState<string | null>(menus[0]?.id ?? null);
   const [pendingIds, setPendingIds] = useState<ReadonlySet<string>>(() => new Set());

@@ -32,7 +32,7 @@ import {
 
 type ActionPatch = Partial<Pick<ActionButtonItem, 'name' | 'link'>>;
 
-export const useButtonMenu = (botId: string, savedRows: KeyboardButton[][]) => {
+export const useButtonMenu = (botId: string | undefined, savedRows: KeyboardButton[][]) => {
   const [rows, setRows] = useState<MenuRows>(() =>
     savedRows.map((row) => row.map(keyboardToDraft)),
   );

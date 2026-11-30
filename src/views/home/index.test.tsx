@@ -56,11 +56,11 @@ describe('Home', () => {
     useBotStore.getState().setSelectedBotId(null);
   });
 
-  it('没有用户数据时展示空状态', () => {
+  it('没有用户数据时展示空状态', async () => {
     renderHome();
 
     expect(screen.getByRole('heading', { name: 'User information' })).toBeInTheDocument();
-    expect(screen.getByText('No data yet')).toBeInTheDocument();
+    expect(await screen.findByText('No data yet')).toBeInTheDocument();
   });
 
   it('侧栏能从 Home 进入 User chat', async () => {

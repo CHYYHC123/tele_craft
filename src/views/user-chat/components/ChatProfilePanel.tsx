@@ -1,5 +1,6 @@
 import type { FC } from 'react';
 
+import Skeleton from '@/components/Skeleton';
 import type { ChatSubscriber } from '@/types/chat';
 import { formatDateTime, getChatName } from '@/views/user-chat/utils';
 
@@ -23,7 +24,17 @@ interface ChatProfilePanelProps {
 /** 聊天对象资料面板：当前正在聊天的 Telegram 用户 */
 const ChatProfilePanel: FC<ChatProfilePanelProps> = ({ subscriber }) => {
   if (!subscriber) {
-    return <p className="px-4 py-3 text-sm text-[#8a90a0]">Loading...</p>;
+    return (
+      <div aria-hidden="true" className="space-y-3 px-4 py-3">
+        <Skeleton className="h-4 w-32" />
+        {[0, 1, 2, 3, 4].map((index) => (
+          <div key={index} className="flex items-center justify-between gap-4">
+            <Skeleton className="h-3.5 w-16" />
+            <Skeleton className="h-3.5 w-24" />
+          </div>
+        ))}
+      </div>
+    );
   }
 
   return (

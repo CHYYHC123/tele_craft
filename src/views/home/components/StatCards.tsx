@@ -1,6 +1,7 @@
 import type { FC } from 'react';
 import { TrendingDown, TrendingUp } from 'lucide-react';
 
+import Skeleton from '@/components/Skeleton';
 import { cn } from '@/utils';
 import { formatChange } from '@/utils/format';
 import type { StatItem } from '@/views/home/constants';
@@ -9,9 +10,11 @@ const AVATAR_PLACEHOLDERS = [0, 1, 2, 3, 4];
 
 interface StatCardsProps {
   items: StatItem[];
+  /** 统计数据加载中：数值与对比用骨架屏占位 */
+  loading?: boolean;
 }
 
-const StatCards: FC<StatCardsProps> = ({ items }) => {
+const StatCards: FC<StatCardsProps> = ({ items, loading = false }) => {
   return (
     <section aria-label="Statistics" className="grid grid-cols-2 gap-4 xl:grid-cols-4">
       {items.map((item) => (
@@ -22,9 +25,20 @@ const StatCards: FC<StatCardsProps> = ({ items }) => {
           <p className="mt-4 text-sm text-[#5c6170]">{item.label}</p>
 
           <div className="mt-3 flex items-end justify-between gap-2">
-            <p className="text-2xl leading-none font-semibold">{item.value ?? '--'}</p>
+            {loading ? (
+              <Skeleton className="h-6 w-16" />
+            ) : (
+              <p className="text-2xl leading-none font-semibold">{item.value ?? '--'}</p>
+            )}
 
-            {item.compare ? (
+            {loading ? (
+              item.compare ? (
+                <div className="flex flex-col items-end gap-1.5">
+                  <Skeleton className="h-3 w-10" />
+                  <p className="text-xs text-[#5c6170]">{item.compare}</p>
+                </div>
+              ) : null
+            ) : item.compare ? (
               <div className="text-right text-xs leading-5 text-[#5c6170]">
                 <p
                   className={cn(

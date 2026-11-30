@@ -9,15 +9,22 @@ import ReplySwitchCard from '@/views/content/automatic-reply/components/ReplySwi
 import { REPLY_CONTENT_MAX_LENGTH } from '@/views/content/automatic-reply/constants';
 
 interface ReceiveReplyPanelProps {
-  botId: string;
+  botId: string | undefined;
   /** 服务端已保存的兜底回复开关 */
   savedEnabled: boolean;
   /** 服务端已保存的兜底回复正文；未配置时为空字符串 */
   savedContent: string;
+  /** 数据加载中：开关与正文用骨架屏占位，且不能保存 */
+  loading: boolean;
 }
 
 /** 用户发来的消息没有命中任何关键词时，机器人统一回复的内容 */
-const ReceiveReplyPanel: FC<ReceiveReplyPanelProps> = ({ botId, savedEnabled, savedContent }) => {
+const ReceiveReplyPanel: FC<ReceiveReplyPanelProps> = ({
+  botId,
+  savedEnabled,
+  savedContent,
+  loading,
+}) => {
   const [content, setContent] = useState(savedContent);
   const { mutate: update, isPending } = useUpdateBotAutoReply(botId);
   const isDirty = content !== savedContent;
@@ -52,6 +59,7 @@ const ReceiveReplyPanel: FC<ReceiveReplyPanelProps> = ({ botId, savedEnabled, sa
         title="Receive message reply"
         description="When a user sends a message that doesn't match any keyword, the bot will reply with the content below. Once you turn it off, it will take effect immediately for all users."
         checked={savedEnabled}
+        loading={loading}
         onChange={handleToggle}
       />
 
@@ -65,7 +73,7 @@ const ReceiveReplyPanel: FC<ReceiveReplyPanelProps> = ({ botId, savedEnabled, sa
           </div>
           <Button
             className="rounded-lg"
-            disabled={content.trim() === '' || !isDirty || isPending}
+            disabled={loading || content.trim() === '' || !isDirty || isPending}
             onClick={handleSave}
           >
             {isPending ? 'Saving...' : 'Save and publish'}
@@ -77,6 +85,7 @@ const ReceiveReplyPanel: FC<ReceiveReplyPanelProps> = ({ botId, savedEnabled, sa
             value={content}
             maxLength={REPLY_CONTENT_MAX_LENGTH}
             onChange={setContent}
+            loading={loading}
           />
         </FormRow>
       </section>

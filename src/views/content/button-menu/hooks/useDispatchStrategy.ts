@@ -7,7 +7,7 @@ const isSame = (a: MenuStrategy, b: MenuStrategy) =>
   a.enabled === b.enabled && a.strategy === b.strategy && a.defaultMenuId === b.defaultMenuId;
 
 /** 下发策略草稿（Bot 级）：以服务端已保存的策略为起点，点保存才提交 */
-export const useDispatchStrategy = (botId: string, saved: MenuStrategy) => {
+export const useDispatchStrategy = (botId: string | undefined, saved: MenuStrategy) => {
   const [draft, setDraft] = useState(saved);
   const { data: menus = [] } = useBotMenusQuery(botId);
   const { mutateAsync, isPending: isSaving } = useUpdateBotMenuStrategy(botId);

@@ -4,6 +4,7 @@ import { Check, Menu, Search } from 'lucide-react';
 import BotAvatar from '@/components/BotAvatar';
 import ChatListItem from '@/views/user-chat/components/ChatListItem';
 import DropdownMenu from '@/components/DropdownMenu';
+import Skeleton from '@/components/Skeleton';
 import EmptyChatList from '@/views/user-chat/components/EmptyChatList';
 import { FOLDER_OPTIONS } from '@/views/user-chat/constants';
 import type { ChatCounts, ChatSession, ChatStatus } from '@/types/chat';
@@ -49,12 +50,16 @@ const ChatSidebar: FC<ChatSidebarProps> = ({
             <Menu className="size-5" strokeWidth={1.8} />
           </button>
           <h2 className="text-base font-semibold">{title}</h2>
-          <span
-            aria-label={`${counts[folder]} chats`}
-            className="rounded-md border border-[#e4e7ee] px-1.5 text-xs leading-5 text-[#5c6170]"
-          >
-            {counts[folder]}
-          </span>
+          {loading ? (
+            <Skeleton className="h-5 w-6" />
+          ) : (
+            <span
+              aria-label={`${counts[folder]} chats`}
+              className="rounded-md border border-[#e4e7ee] px-1.5 text-xs leading-5 text-[#5c6170]"
+            >
+              {counts[folder]}
+            </span>
+          )}
 
           <DropdownMenu
             open={menuOpen}
@@ -100,7 +105,20 @@ const ChatSidebar: FC<ChatSidebarProps> = ({
 
       <div className="mt-4 min-h-0 flex-1 overflow-y-auto border-t border-[#e4e7ee]">
         {loading ? (
-          <p className="pt-14 text-center text-sm text-[#8a90a0]">Loading...</p>
+          <ul aria-hidden="true">
+            {[0, 1, 2, 3, 4, 5].map((index) => (
+              <li
+                key={index}
+                className="flex items-center gap-3 border-b border-[#e4e7ee] px-4 py-2.5"
+              >
+                <Skeleton className="size-10 shrink-0 rounded-full" />
+                <div className="min-w-0 flex-1 space-y-2">
+                  <Skeleton className="h-3.5 w-1/2" />
+                  <Skeleton className="h-3 w-4/5" />
+                </div>
+              </li>
+            ))}
+          </ul>
         ) : chats.length === 0 ? (
           <EmptyChatList />
         ) : (

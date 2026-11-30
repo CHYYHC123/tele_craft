@@ -37,6 +37,7 @@ export function useSubscribers(botId: string | undefined) {
     totalPages,
     total,
     items: query.data?.items ?? [],
+    isLoading: query.isLoading,
     isExporting: exporter.isPending,
     exportAll: () => {
       if (botId) exporter.mutate(botId);

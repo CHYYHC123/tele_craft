@@ -2,6 +2,7 @@ import type { FC } from 'react';
 import { ArrowUp, Plus, Trash2 } from 'lucide-react';
 
 import BotAvatar from '@/components/BotAvatar';
+import Skeleton from '@/components/Skeleton';
 import { cn } from '@/utils';
 import {
   DEFAULT_COMMAND,
@@ -18,6 +19,8 @@ interface MenuPopupProps {
   onAdd: () => void;
   onSelectPrevious: (id: string) => void;
   onRemove: (id: string) => void;
+  /** 菜单列表加载中：用骨架屏占位命令行 */
+  loading?: boolean;
 }
 
 const SIDE_BUTTON_CLASS =
@@ -47,8 +50,25 @@ const MenuPopup: FC<MenuPopupProps> = ({
   onAdd,
   onSelectPrevious,
   onRemove,
+  loading = false,
 }) => {
   const hasItems = items.length > 0;
+
+  if (loading) {
+    return (
+      <div className="relative w-[86%]">
+        <div className="flex flex-col gap-1 rounded-xl bg-white p-1 shadow-lg">
+          {[0, 1, 2].map((index) => (
+            <div key={index} className="flex items-center gap-2 px-2 py-1.5">
+              <Skeleton className="size-4 shrink-0 rounded-full" />
+              <Skeleton className="h-3 w-full" />
+            </div>
+          ))}
+        </div>
+        <span className="absolute -bottom-1 left-3 size-2 rotate-45 bg-white" aria-hidden="true" />
+      </div>
+    );
+  }
 
   return (
     <div className="relative w-[86%]">

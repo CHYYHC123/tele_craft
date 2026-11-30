@@ -30,7 +30,8 @@ async function renderKeywordTab() {
       <AutomaticReply />
     </QueryClientProvider>,
   );
-  await screen.findByRole('button', { name: 'Add reply' });
+  // 开关出现说明数据已加载完（加载中开关是骨架屏）
+  await screen.findByRole('switch', { name: 'Automatic reply' });
 }
 
 const KEYWORD_AUTO_REPLY = {
@@ -58,6 +59,22 @@ describe('AutomaticReply - Keyword reply', () => {
     useUserStore.getState().logout();
     useBotStore.getState().setSelectedBotId(null);
     resetMockAutoReplies();
+  });
+
+  it('数据加载中开关与规则用骨架屏占位，Add reply 不可用；加载完成后可用', async () => {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={queryClient}>
+        <AutomaticReply />
+      </QueryClientProvider>,
+    );
+
+    expect(screen.getByRole('button', { name: 'Add reply' })).toBeDisabled();
+    expect(screen.queryByRole('switch', { name: 'Automatic reply' })).not.toBeInTheDocument();
+    expect(screen.queryByText('No replies found')).not.toBeInTheDocument();
+
+    await screen.findByRole('switch', { name: 'Automatic reply' });
+    expect(screen.getByRole('button', { name: 'Add reply' })).toBeEnabled();
   });
 
   it('回填服务端的开关和规则', async () => {

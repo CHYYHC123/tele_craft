@@ -2,6 +2,7 @@ import { useState, type FC } from 'react';
 
 import { useBotAutoReplyQuery, useBotsQuery } from '@/hooks/useBots';
 import { useBotStore } from '@/store/bot';
+import type { KeywordReplyRule } from '@/types/bot';
 import { cn } from '@/utils';
 import { resolveCurrentBot } from '@/utils/bot';
 import KeywordReplyPanel from '@/views/content/automatic-reply/components/KeywordReplyPanel';
@@ -9,12 +10,17 @@ import ReceiveReplyPanel from '@/views/content/automatic-reply/components/Receiv
 import { REPLY_TABS } from '@/views/content/automatic-reply/constants';
 import type { ReplyTab } from '@/views/content/automatic-reply/types';
 
+const EMPTY_REPLIES: KeywordReplyRule[] = [];
+
 const AutomaticReply: FC = () => {
   const [tab, setTab] = useState<ReplyTab>('keyword');
   const selectedBotId = useBotStore((state) => state.selectedBotId);
-  const { data: bots = [] } = useBotsQuery();
+  const { data: bots = [], isLoading: isBotsLoading } = useBotsQuery();
   const currentBot = resolveCurrentBot(bots, selectedBotId);
-  const { data: autoReply } = useBotAutoReplyQuery(currentBot?.id);
+  const { data: autoReply, isLoading: isAutoReplyLoading } = useBotAutoReplyQuery(currentBot?.id);
+  const isLoading = isBotsLoading || isAutoReplyLoading;
+  // key 含 Bot 与数据是否到位：切换 Bot 重置草稿，数据到位后用真实数据初始化
+  const panelKey = `${currentBot?.id ?? 'pending'}:${autoReply ? 'ready' : 'pending'}`;
 
   return (
     <div>
@@ -39,20 +45,22 @@ const AutomaticReply: FC = () => {
       </div>
 
       <div className="mt-5">
-        {/* 数据到位后再挂载；以 botId 为 key，切换 Bot 时重置草稿 */}
-        {!currentBot || !autoReply ? null : tab === 'keyword' ? (
+        {/* 请求失败（既不在加载也没数据）时不渲染面板，避免用空数据覆盖服务端设置 */}
+        {!isLoading && !(currentBot && autoReply) ? null : tab === 'keyword' ? (
           <KeywordReplyPanel
-            key={currentBot.id}
-            botId={currentBot.id}
-            keywordEnabled={autoReply.keywordEnabled}
-            replies={autoReply.keywordReplies}
+            key={panelKey}
+            botId={currentBot?.id}
+            keywordEnabled={autoReply?.keywordEnabled ?? false}
+            replies={autoReply?.keywordReplies ?? EMPTY_REPLIES}
+            loading={isLoading}
           />
         ) : (
           <ReceiveReplyPanel
-            key={currentBot.id}
-            botId={currentBot.id}
-            savedEnabled={autoReply.receiveEnabled}
-            savedContent={autoReply.receiveContent}
+            key={panelKey}
+            botId={currentBot?.id}
+            savedEnabled={autoReply?.receiveEnabled ?? false}
+            savedContent={autoReply?.receiveContent ?? ''}
+            loading={isLoading}
           />
         )}
       </div>

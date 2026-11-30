@@ -9,6 +9,7 @@ import ImageUpload from '@/components/ImageUpload';
 import MessageBubble from '@/components/MessageBubble';
 import MessageTypeField from '@/components/MessageTypeField';
 import PhonePreview from '@/components/PhonePreview';
+import Skeleton from '@/components/Skeleton';
 import Switch from '@/components/Switch';
 import { useUpdateBotStartMessage, useUploadStartMessageImage } from '@/hooks/useBots';
 import type { StartMessage } from '@/types/bot';
@@ -21,11 +22,22 @@ import {
 import { useImagePreview } from '@/views/content/graphic-message/hooks/useImagePreview';
 
 interface GraphicEditorProps {
-  botId: string;
-  botName: string;
-  /** 服务端已保存的开场消息；未配置时是空模板 */
-  startMessage: StartMessage;
+  botId: string | undefined;
+  botName: string | undefined;
+  /** 服务端已保存的开场消息；未配置时是空模板，尚未加载到时为 undefined */
+  startMessage: StartMessage | undefined;
+  /** Bot 或开场消息加载中：只让渲染数据的位置显示骨架屏 */
+  loading: boolean;
 }
+
+/** 数据未到位时的占位初始值；父组件在数据到位时通过 key 重新挂载，让表单状态用真实数据初始化 */
+const EMPTY_START_MESSAGE: StartMessage = {
+  messageType: 'graphic',
+  imageUrl: null,
+  description: '',
+  buttonsEnabled: false,
+  buttons: [],
+};
 
 const createActionButton = (id: number): ActionButtonItem => ({ id, name: '', link: '' });
 
@@ -38,7 +50,15 @@ const toActionItems = (buttons: StartMessage['buttons']): ActionButtonItem[] =>
 /** 取图片地址最后一段作为文件名 */
 const getImageName = (url: string) => url.split('?')[0].split('/').pop() || url;
 
-const GraphicEditor: FC<GraphicEditorProps> = ({ botId, botName, startMessage }) => {
+const GraphicEditor: FC<GraphicEditorProps> = ({
+  botId,
+  botName,
+  startMessage: loadedStartMessage,
+  loading,
+}) => {
+  const startMessage = loadedStartMessage ?? EMPTY_START_MESSAGE;
+  // 数据没加载到（含请求失败）时不允许发布，避免用空模板覆盖服务端已有内容
+  const canPublish = !!botId && !!loadedStartMessage && !loading;
   const [messageType, setMessageType] = useState<MessageType>(startMessage.messageType);
   const [description, setDescription] = useState(startMessage.description);
   const [actionEnabled, setActionEnabled] = useState(startMessage.buttonsEnabled);
@@ -63,6 +83,7 @@ const GraphicEditor: FC<GraphicEditorProps> = ({ botId, botName, startMessage })
   };
 
   const handlePublish = async () => {
+    if (!canPublish) return;
     const isGraphicMessage = messageType === 'graphic';
     try {
       // 图文且选了新图：先上传拿到地址；没选新图则沿用已发布的地址
@@ -104,7 +125,7 @@ const GraphicEditor: FC<GraphicEditorProps> = ({ botId, botName, startMessage })
     setActions((prev) => prev.filter((item) => item.id !== id));
   };
 
-  const media = isGraphic ? (
+  const media = loading ? null : isGraphic ? (
     image ? (
       <img src={image.url} alt="" className="block aspect-video w-full object-cover" />
     ) : (
@@ -116,9 +137,13 @@ const GraphicEditor: FC<GraphicEditorProps> = ({ botId, botName, startMessage })
 
   return (
     <div className="mt-5 flex flex-col items-start gap-6 lg:flex-row">
-      <PhonePreview wallpaperColors={TELEGRAM_WALLPAPER_COLORS} botName={botName}>
+      <PhonePreview
+        wallpaperColors={TELEGRAM_WALLPAPER_COLORS}
+        botName={botName ?? <Skeleton className="mx-auto h-3 w-16" />}
+      >
         <MessageBubble
           text={description}
+          loading={loading}
           selected
           media={media}
           time={PREVIEW_TIME}
@@ -132,14 +157,18 @@ const GraphicEditor: FC<GraphicEditorProps> = ({ botId, botName, startMessage })
             <h2 className="text-base font-semibold">Graphic messages</h2>
             <p className="mt-1 text-xs text-[#5c6170]">Update your images and content here</p>
           </div>
-          <Button className="rounded-lg" disabled={isSaving} onClick={handlePublish}>
+          <Button className="rounded-lg" disabled={!canPublish || isSaving} onClick={handlePublish}>
             {isSaving ? 'Publishing...' : 'Save and publish'}
           </Button>
         </header>
 
         <div>
           <FormRow label="Message type">
-            <MessageTypeField value={messageType} onChange={setMessageType} />
+            {loading ? (
+              <Skeleton className="h-5 w-72 max-w-full" />
+            ) : (
+              <MessageTypeField value={messageType} onChange={setMessageType} />
+            )}
           </FormRow>
 
           {isGraphic ? (
@@ -152,7 +181,11 @@ const GraphicEditor: FC<GraphicEditorProps> = ({ botId, botName, startMessage })
               }
               hint="This will appear above the content"
             >
-              <ImageUpload fileName={image?.name} onSelect={selectImage} />
+              {loading ? (
+                <Skeleton className="h-32 w-full rounded-xl" />
+              ) : (
+                <ImageUpload fileName={image?.name} onSelect={selectImage} />
+              )}
             </FormRow>
           ) : null}
 
@@ -161,6 +194,7 @@ const GraphicEditor: FC<GraphicEditorProps> = ({ botId, botName, startMessage })
               value={description}
               maxLength={GRAPHIC_MESSAGE_MAX_LENGTH}
               onChange={setDescription}
+              loading={loading}
             />
           </FormRow>
 
@@ -168,7 +202,15 @@ const GraphicEditor: FC<GraphicEditorProps> = ({ botId, botName, startMessage })
             label={
               <span className="flex items-center gap-2">
                 Action button
-                <Switch checked={actionEnabled} onChange={setActionEnabled} label="Action button" />
+                {loading ? (
+                  <Skeleton className="h-5 w-9 rounded-full" />
+                ) : (
+                  <Switch
+                    checked={actionEnabled}
+                    onChange={setActionEnabled}
+                    label="Action button"
+                  />
+                )}
               </span>
             }
             hint="Used to jump to websites or other Bots"

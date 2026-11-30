@@ -2,6 +2,7 @@ import type { FC } from 'react';
 import { Download, Search } from 'lucide-react';
 
 import Button from '@/components/Button';
+import Skeleton from '@/components/Skeleton';
 import { formatDateTime } from '@/utils/format';
 import EmptyUsers from '@/views/home/components/EmptyUsers';
 import { USER_TABLE_COLUMNS } from '@/views/home/constants';
@@ -13,11 +14,24 @@ const ROW_CLASS =
 
 interface UserInformationProps {
   botId?: string;
+  /** Bot 还在加载（此时还没有 botId，订阅者请求尚未发出） */
+  loading?: boolean;
 }
 
-const UserInformation: FC<UserInformationProps> = ({ botId }) => {
-  const { keyword, setKeyword, page, setPage, totalPages, total, items, isExporting, exportAll } =
-    useSubscribers(botId);
+const UserInformation: FC<UserInformationProps> = ({ botId, loading = false }) => {
+  const {
+    keyword,
+    setKeyword,
+    page,
+    setPage,
+    totalPages,
+    total,
+    items,
+    isLoading,
+    isExporting,
+    exportAll,
+  } = useSubscribers(botId);
+  const showSkeleton = loading || isLoading;
 
   return (
     <section className="rounded-2xl bg-white p-5">
@@ -59,7 +73,20 @@ const UserInformation: FC<UserInformationProps> = ({ botId }) => {
           ))}
         </div>
 
-        {items.length === 0 ? (
+        {showSkeleton ? (
+          [0, 1, 2, 3, 4].map((index) => (
+            <div
+              key={index}
+              role="row"
+              className={`${ROW_CLASS} border-b border-[#eef0f4] last:border-b-0`}
+            >
+              <Skeleton className="size-4" />
+              {USER_TABLE_COLUMNS.map((column) => (
+                <Skeleton key={column} className="h-4 w-3/4" />
+              ))}
+            </div>
+          ))
+        ) : items.length === 0 ? (
           <EmptyUsers />
         ) : (
           items.map((item) => (
