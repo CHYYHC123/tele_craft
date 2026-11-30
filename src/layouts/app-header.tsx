@@ -1,7 +1,7 @@
 import type { FC } from 'react';
 import { CircleHelp, Plus } from 'lucide-react';
 
-import logo from '@/assets/image/login/logo.png';
+import logo from '@/assets/image/login/logo_1.png';
 import Button from '@/components/Button';
 import { useBotsQuery } from '@/hooks/useBots';
 import BotSwitcher from '@/layouts/bot-switcher';
@@ -18,10 +18,10 @@ const AppHeader: FC = () => {
 
   return (
     <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-[#e4e7ee] bg-[#f5f6f8] px-6">
-      <div className="flex items-center gap-26">
-        <div className="flex items-center gap-2.5">
-          <img src={logo} alt="TeleCraft" className="size-8" />
-          <span className="text-[15px] font-semibold tracking-tight text-[#191b26]">TeleCraft</span>
+      <div className="flex items-center gap-20">
+        <div className="flex items-center gap-0">
+          <img src={logo} alt="TeleCraft" className="size-16" />
+          <span className="text-[20px] font-bold tracking-tight text-[#191b26]">TeleCraft</span>
         </div>
 
         {currentBot ? (

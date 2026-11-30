@@ -2,6 +2,7 @@ import { useState, type FC } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { NavLink, useLocation } from 'react-router';
 
+import TutorialBanner from '@/components/TutorialBanner';
 import { isNavGroup, NAV_ITEMS } from '@/layouts/nav';
 import { cn } from '@/utils';
 
@@ -74,6 +75,8 @@ const AppSidebar: FC = () => {
           );
         })}
       </nav>
+
+      <TutorialBanner size="sm" className="mt-6 shrink-0" />
     </aside>
   );
 };
