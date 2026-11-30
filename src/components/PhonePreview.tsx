@@ -8,7 +8,8 @@ import { cn } from '@/utils';
 import type { GradientCorners } from '@/utils/gradient';
 
 interface PhonePreviewBaseProps {
-  botName: string;
+  /** Bot 名称；加载中可传骨架屏节点 */
+  botName: ReactNode;
   /** 图片模式下：聊天内容区底部距离（占整体高度的百分比），因背景图底部栏高度不同而异 */
   contentBottom?: number;
   /** 放在聊天区底部的内容，如消息气泡 */
@@ -71,7 +72,6 @@ const PhonePreview: FC<PhonePreviewProps> = (props) => {
                   strokeWidth="2.5"
                 />
               </svg>
-              Chats
             </span>
             <div className="text-center">
               <div className="text-xs leading-tight font-bold text-slate-900">{botName}</div>

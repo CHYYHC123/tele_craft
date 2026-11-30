@@ -1,6 +1,7 @@
 import { useRef, type FC, type KeyboardEvent } from 'react';
 import { Bold, Italic, Link, List, ListOrdered } from 'lucide-react';
 
+import Skeleton from '@/components/Skeleton';
 import { applyFormat, type FormatKind } from '@/utils/markdown-format';
 
 const TOOLS: { label: string; kind: FormatKind; icon: typeof Bold }[] = [
@@ -15,9 +16,16 @@ interface DescriptionEditorProps {
   value: string;
   maxLength: number;
   onChange: (value: string) => void;
+  /** 内容加载中：用骨架屏占位输入框与字数提示 */
+  loading?: boolean;
 }
 
-const DescriptionEditor: FC<DescriptionEditorProps> = ({ value, maxLength, onChange }) => {
+const DescriptionEditor: FC<DescriptionEditorProps> = ({
+  value,
+  maxLength,
+  onChange,
+  loading = false,
+}) => {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const remaining = maxLength - value.length;
 
@@ -67,16 +75,25 @@ const DescriptionEditor: FC<DescriptionEditorProps> = ({ value, maxLength, onCha
         ))}
       </div>
 
-      <textarea
-        ref={textareaRef}
-        value={value}
-        maxLength={maxLength}
-        aria-label="Description"
-        onChange={(event) => onChange(event.target.value)}
-        onKeyDown={handleKeyDown}
-        className="min-h-32 w-full resize-none rounded-lg border border-[#e4e7ee] p-3 text-sm leading-relaxed outline-none focus:border-[#2F6EFF]"
-      />
-      <p className="mt-2 text-xs text-[#5c6170]">{remaining} characters left</p>
+      {loading ? (
+        <>
+          <Skeleton className="h-32 w-full rounded-lg" />
+          <Skeleton className="mt-2 h-3 w-28" />
+        </>
+      ) : (
+        <>
+          <textarea
+            ref={textareaRef}
+            value={value}
+            maxLength={maxLength}
+            aria-label="Description"
+            onChange={(event) => onChange(event.target.value)}
+            onKeyDown={handleKeyDown}
+            className="min-h-32 w-full resize-none rounded-lg border border-[#e4e7ee] p-3 text-sm leading-relaxed outline-none focus:border-[#2F6EFF]"
+          />
+          <p className="mt-2 text-xs text-[#5c6170]">{remaining} characters left</p>
+        </>
+      )}
     </div>
   );
 };

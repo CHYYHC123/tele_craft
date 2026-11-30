@@ -7,21 +7,24 @@ import WelcomeEditor from '@/views/content/welcome-message/components/WelcomeEdi
 
 const WelcomeMessage: FC = () => {
   const selectedBotId = useBotStore((state) => state.selectedBotId);
-  const { data: bots = [] } = useBotsQuery();
+  const { data: bots = [], isLoading: isBotsLoading } = useBotsQuery();
   const currentBot = resolveCurrentBot(bots, selectedBotId);
-  const { data: welcome } = useBotWelcomeQuery(currentBot?.id);
+  const { data: welcome, isLoading: isWelcomeLoading } = useBotWelcomeQuery(currentBot?.id);
+
+  const isLoading = isBotsLoading || isWelcomeLoading;
 
   return (
     <div>
       <h1 className="text-2xl font-semibold">Welcome message</h1>
 
-      {/* 数据到位后再挂载编辑器；以 botId 为 key，切换 Bot 时重置草稿 */}
-      {currentBot && welcome ? (
+      {/* 页面框架立即渲染，仅数据位置显示骨架屏；以 botId 为 key，切换 Bot 时重置草稿 */}
+      {currentBot || isLoading ? (
         <WelcomeEditor
-          key={currentBot.id}
-          botId={currentBot.id}
-          botName={currentBot.displayName}
-          savedDescription={welcome.description}
+          key={currentBot?.id}
+          botId={currentBot?.id}
+          botName={currentBot?.displayName}
+          savedDescription={welcome?.description}
+          loading={isLoading}
         />
       ) : null}
     </div>

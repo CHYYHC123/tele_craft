@@ -51,14 +51,25 @@ describe('WelcomeMessage', () => {
     expect(textarea).toHaveValue('Hello from server');
   });
 
-  it('编辑描述时同步更新预览和剩余字数，未修改时不能保存', async () => {
+  it('数据加载中只在数据位置显示骨架屏，且不能保存；加载完成后按钮默认可用', async () => {
     resetMockWelcomes({ b1: 'Hello' });
     renderPage();
 
-    const button = await screen.findByRole('button', { name: 'Save and publish' });
-    expect(button).toBeDisabled();
+    // 静态文案立即渲染，输入框还没出现，保存按钮不可用
+    expect(screen.getByText('Update your welcome message here')).toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: /Description/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Save and publish' })).toBeDisabled();
 
-    const textarea = screen.getByRole('textbox', { name: /Description/ });
+    await screen.findByRole('textbox', { name: /Description/ });
+    expect(screen.getByRole('button', { name: 'Save and publish' })).toBeEnabled();
+  });
+
+  it('编辑描述时同步更新预览和剩余字数', async () => {
+    resetMockWelcomes({ b1: 'Hello' });
+    renderPage();
+
+    const textarea = await screen.findByRole('textbox', { name: /Description/ });
+    const button = screen.getByRole('button', { name: 'Save and publish' });
     await userEvent.clear(textarea);
     await userEvent.type(textarea, 'Hi there');
 
@@ -88,7 +99,7 @@ describe('WelcomeMessage', () => {
     await vi.waitFor(() => expect(body).toEqual({ description: 'Hi' }));
   });
 
-  it('点击 Save and publish 后提交并回到不可保存状态', async () => {
+  it('点击 Save and publish 后提交，提交期间按钮禁用，完成后恢复可用', async () => {
     renderPage();
 
     const textarea = await screen.findByRole('textbox', { name: /Description/ });
@@ -97,7 +108,7 @@ describe('WelcomeMessage', () => {
     const button = screen.getByRole('button', { name: 'Save and publish' });
     await userEvent.click(button);
 
-    await vi.waitFor(() => expect(button).toBeDisabled());
+    await vi.waitFor(() => expect(button).toBeEnabled());
     expect(textarea).toHaveValue('New welcome');
   });
 });

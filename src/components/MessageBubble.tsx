@@ -1,5 +1,6 @@
 import type { FC, ReactNode } from 'react';
 
+import Skeleton from '@/components/Skeleton';
 import { cn } from '@/utils';
 import { renderMarkdown } from '@/utils/markdown-render';
 
@@ -15,6 +16,8 @@ interface MessageBubbleProps {
   time?: string;
   /** 气泡下方的操作按钮文案 */
   actions?: string[];
+  /** 正文加载中：用骨架屏占位 text 的位置 */
+  loading?: boolean;
 }
 
 const MessageBubble: FC<MessageBubbleProps> = ({
@@ -24,6 +27,7 @@ const MessageBubble: FC<MessageBubbleProps> = ({
   media,
   time,
   actions = [],
+  loading = false,
 }) => {
   return (
     <div
@@ -34,12 +38,19 @@ const MessageBubble: FC<MessageBubbleProps> = ({
     >
       <div className="overflow-hidden rounded-xl bg-[#dff0fb] text-[#191b26]">
         {media}
-        {title || text || time ? (
+        {title || text || time || loading ? (
           <div className="px-3 py-2.5">
             {title ? (
               <p className="mb-2 text-[11px] leading-snug font-medium wrap-break-word">{title}</p>
             ) : null}
-            {text ? <div className="text-[11px] leading-snug">{renderMarkdown(text)}</div> : null}
+            {loading ? (
+              <div className="space-y-1.5 py-0.5">
+                <Skeleton className="h-2.5 w-full bg-white/60" />
+                <Skeleton className="h-2.5 w-4/5 bg-white/60" />
+              </div>
+            ) : text ? (
+              <div className="text-[11px] leading-snug">{renderMarkdown(text)}</div>
+            ) : null}
             {time ? (
               <span className="mt-0.5 block text-right text-[9px] text-[#7a93a8]">{time}</span>
             ) : null}

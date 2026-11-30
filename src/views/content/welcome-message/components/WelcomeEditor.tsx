@@ -4,6 +4,7 @@ import Button from '@/components/Button';
 import DescriptionEditor from '@/components/DescriptionEditor';
 import MessageBubble from '@/components/MessageBubble';
 import PhonePreview from '@/components/PhonePreview';
+import Skeleton from '@/components/Skeleton';
 import { useUpdateBotWelcome } from '@/hooks/useBots';
 import { TELEGRAM_WALLPAPER_COLORS } from '@/utils/gradient';
 import StartBar from '@/views/content/welcome-message/components/StartBar';
@@ -14,25 +15,36 @@ import {
 } from '@/views/content/welcome-message/constants';
 
 interface WelcomeEditorProps {
-  botId: string;
-  botName: string;
-  /** 服务端已保存的欢迎语；未配置时为 null */
-  savedDescription: string | null;
+  botId: string | undefined;
+  botName: string | undefined;
+  /** 服务端已保存的欢迎语；未配置时为 null，尚未加载到时为 undefined */
+  savedDescription: string | null | undefined;
+  /** Bot 或欢迎语加载中：只让渲染数据的位置显示骨架屏 */
+  loading: boolean;
 }
 
-const WelcomeEditor: FC<WelcomeEditorProps> = ({ botId, botName, savedDescription }) => {
-  const [description, setDescription] = useState(savedDescription ?? '');
+const WelcomeEditor: FC<WelcomeEditorProps> = ({ botId, botName, savedDescription, loading }) => {
+  // 用户尚未编辑时为 null，此时直接展示服务端数据；这样数据晚到也不用重新挂载
+  const [draft, setDraft] = useState<string | null>(null);
   const { mutate: publish, isPending } = useUpdateBotWelcome(botId);
-  const isDirty = description !== (savedDescription ?? '');
+
+  const description = draft ?? savedDescription ?? '';
+  // 数据没加载到（含请求失败）时不允许发布，避免用空内容覆盖服务端已有欢迎语
+  const canPublish = !!botId && savedDescription !== undefined && !loading;
 
   return (
     <div className="mt-5 flex flex-col items-start gap-6 lg:flex-row">
       <PhonePreview
         wallpaperColors={TELEGRAM_WALLPAPER_COLORS}
-        botName={botName}
+        botName={botName ?? <Skeleton className="mx-auto h-3 w-16" />}
         footer={<StartBar label={WELCOME_START_LABEL} />}
       >
-        <MessageBubble title={WELCOME_PREVIEW_TITLE} text={description} selected />
+        <MessageBubble
+          title={WELCOME_PREVIEW_TITLE}
+          text={description}
+          loading={loading}
+          selected
+        />
       </PhonePreview>
 
       <section className="w-full min-w-0 flex-1 rounded-2xl bg-white p-6">
@@ -43,7 +55,7 @@ const WelcomeEditor: FC<WelcomeEditorProps> = ({ botId, botName, savedDescriptio
           </div>
           <Button
             className="rounded-lg"
-            disabled={!isDirty || isPending}
+            disabled={!canPublish || isPending}
             onClick={() => publish(description)}
           >
             {isPending ? 'Publishing...' : 'Save and publish'}
@@ -59,7 +71,8 @@ const WelcomeEditor: FC<WelcomeEditorProps> = ({ botId, botName, savedDescriptio
           <DescriptionEditor
             value={description}
             maxLength={WELCOME_MESSAGE_MAX_LENGTH}
-            onChange={setDescription}
+            onChange={setDraft}
+            loading={loading}
           />
         </div>
       </section>
