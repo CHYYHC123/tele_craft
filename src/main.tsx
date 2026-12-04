@@ -1,5 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { scheduleGtm } from '@/utils/gtm';
 import App from './App.tsx';
 import './style/index.css';
 
@@ -16,4 +17,5 @@ enableMocking().then(() => {
       <App />
     </StrictMode>,
   );
+  scheduleGtm(import.meta.env.VITE_GTM_ID ?? '');
 });
