@@ -1,30 +1,30 @@
 import type { FC } from 'react';
-import { ChevronRight, Star } from 'lucide-react';
+import { Star } from 'lucide-react';
 
 import login_bg from '@/assets/image/login/login_bg.png';
 // import logo from '@/assets/image/login/logo.png';
 import logo from '@/assets/image/login/logo_2.png';
-import { cn } from '@/utils';
+// import { cn } from '@/utils';
 
 const STARS = [0, 1, 2, 3, 4];
 
-interface ChevronIconProps {
-  className?: string;
-}
+// interface ChevronIconProps {
+//   className?: string;
+// }
 
-const ChevronIcon: FC<ChevronIconProps> = ({ className }) => {
-  return (
-    <span
-      className={cn(
-        'grid size-11 place-items-center rounded-full border border-white/55 bg-white/10 text-white',
-        'cursor-pointer',
-        className,
-      )}
-    >
-      <ChevronRight className="size-5" strokeWidth={1.8} />
-    </span>
-  );
-};
+// const ChevronIcon: FC<ChevronIconProps> = ({ className }) => {
+//   return (
+//     <span
+//       className={cn(
+//         'grid size-11 place-items-center rounded-full border border-white/55 bg-white/10 text-white',
+//         'cursor-pointer',
+//         className,
+//       )}
+//     >
+//       <ChevronRight className="size-5" strokeWidth={1.8} />
+//     </span>
+//   );
+// };
 
 const LoginShowcase: FC = () => {
   return (
@@ -65,10 +65,10 @@ const LoginShowcase: FC = () => {
         </div>
       </div>
 
-      <div className="absolute top-[44%] right-8 z-10 flex gap-3" aria-hidden="true">
+      {/* <div className="absolute top-[44%] right-8 z-10 flex gap-3" aria-hidden="true">
         <ChevronIcon className="rotate-180" />
         <ChevronIcon />
-      </div>
+      </div> */}
     </aside>
   );
 };
