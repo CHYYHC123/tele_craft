@@ -36,6 +36,7 @@ const AddMenuEditor: FC<AddMenuEditorProps> = ({ botId, botName, menus, loading 
         footer={<MenuComposer />}
       >
         <MenuPopup
+          botName={botName}
           items={menu.items}
           selectedId={selected?.id ?? null}
           canAdd={menu.canAdd}

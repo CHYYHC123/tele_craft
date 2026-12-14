@@ -10,6 +10,7 @@ import { FOLDER_OPTIONS } from '@/views/user-chat/constants';
 import type { ChatCounts, ChatSession, ChatStatus } from '@/types/chat';
 
 interface ChatSidebarProps {
+  botName?: string;
   folder: ChatStatus;
   counts: ChatCounts;
   chats: ChatSession[];
@@ -22,6 +23,7 @@ interface ChatSidebarProps {
 }
 
 const ChatSidebar: FC<ChatSidebarProps> = ({
+  botName,
   folder,
   counts,
   chats,
@@ -89,7 +91,7 @@ const ChatSidebar: FC<ChatSidebarProps> = ({
           </DropdownMenu>
         </div>
 
-        <BotAvatar badge className="size-10" />
+        <BotAvatar name={botName} badge className="size-10" />
       </div>
 
       <label className="relative mx-4 mt-4 block">

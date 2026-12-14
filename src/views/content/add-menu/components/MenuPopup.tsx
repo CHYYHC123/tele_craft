@@ -12,6 +12,7 @@ import {
 import type { MenuDraft } from '@/views/content/add-menu/types';
 
 interface MenuPopupProps {
+  botName?: string;
   items: MenuDraft[];
   selectedId: string | null;
   canAdd: boolean;
@@ -43,6 +44,7 @@ const CommandText: FC<CommandTextProps> = ({ name, description }) => (
 
 /** 手机里点开「M」菜单按钮后弹出的命令列表 */
 const MenuPopup: FC<MenuPopupProps> = ({
+  botName,
   items,
   selectedId,
   canAdd,
@@ -78,7 +80,7 @@ const MenuPopup: FC<MenuPopupProps> = ({
             aria-disabled="true"
             className="flex cursor-not-allowed items-center gap-2 rounded-lg px-2 py-1.5"
           >
-            <BotAvatar className={AVATAR_CLASS} />
+            <BotAvatar name={botName} className={AVATAR_CLASS} />
             <CommandText name={DEFAULT_COMMAND.name} description={DEFAULT_COMMAND.description} />
           </div>
         ) : null}
@@ -99,7 +101,7 @@ const MenuPopup: FC<MenuPopupProps> = ({
                     : 'border-transparent hover:bg-[#f6f7f9]',
                 )}
               >
-                <BotAvatar className={AVATAR_CLASS} />
+                <BotAvatar name={botName} className={AVATAR_CLASS} />
                 <CommandText
                   name={item.name.trim() || MENU_NAME_PLACEHOLDER}
                   description={item.menuDescription.trim() || MENU_DESCRIPTION_PLACEHOLDER}

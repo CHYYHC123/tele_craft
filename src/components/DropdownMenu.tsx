@@ -5,12 +5,12 @@ import { cn } from '@/utils';
 interface DropdownMenuProps {
   open: boolean;
   onClose: () => void;
-  /** 相对父级（需 relative）的定位 className */
+  /** 相对父级（需 relative）的定位与原点 className */
   className?: string;
   children: ReactNode;
 }
 
-/** 点击外部或按 Esc 关闭的下拉面板 */
+/** 点击外部或按 Esc 关闭的下拉面板（带 origin-aware 缩放淡入淡出动画） */
 const DropdownMenu: FC<DropdownMenuProps> = ({ open, onClose, className, children }) => {
   useEffect(() => {
     if (!open) return;
@@ -21,15 +21,18 @@ const DropdownMenu: FC<DropdownMenuProps> = ({ open, onClose, className, childre
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [open, onClose]);
 
-  if (!open) return null;
-
   return (
     <>
-      <div aria-hidden className="fixed inset-0 z-10" onClick={onClose} />
+      {open && <div aria-hidden className="fixed inset-0 z-10" onClick={onClose} />}
       <div
         role="menu"
+        aria-hidden={!open}
+        inert={!open}
         className={cn(
-          'absolute z-20 min-w-40 rounded-xl bg-white py-1 shadow-[0_6px_24px_rgba(25,27,38,0.14)]',
+          'ease-out-quint absolute z-20 min-w-40 origin-top-left rounded-xl bg-white py-1 shadow-[0_6px_24px_rgba(25,27,38,0.14)] transition-[opacity,transform] duration-180',
+          open
+            ? 'pointer-events-auto translate-y-0 scale-100 opacity-100'
+            : 'pointer-events-none -translate-y-1 scale-[0.93] opacity-0',
           className,
         )}
       >

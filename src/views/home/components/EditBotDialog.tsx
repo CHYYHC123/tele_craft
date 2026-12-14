@@ -78,7 +78,7 @@ const EditBotForm: FC<EditBotFormProps> = ({ bot, onClose }) => {
 
         <FormRow label="Bot">
           <div className="flex items-center gap-3">
-            <BotAvatar badge className="size-10" />
+            <BotAvatar name={bot.displayName} badge className="size-10" />
             <div>
               <p className="text-sm font-medium">{bot.displayName}</p>
               <p className="text-xs text-[#8a90a0]">@{bot.username}</p>

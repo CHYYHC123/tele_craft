@@ -150,7 +150,7 @@ const MessageList: FC<MessageListProps> = ({
               <div className="size-9 shrink-0">
                 {isGroupEnd ? (
                   isBot ? (
-                    <BotAvatar />
+                    <BotAvatar name={botName} />
                   ) : (
                     <ChatAvatar name={userName} tone={userTone} />
                   )

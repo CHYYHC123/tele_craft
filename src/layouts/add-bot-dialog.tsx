@@ -1,7 +1,7 @@
-import { useEffect, useState, type FC, type FormEvent } from 'react';
+import { useEffect, useState, type FC, type SubmitEvent } from 'react';
 import { Bot, X } from 'lucide-react';
 
-import logo from '@/assets/image/login/logo.png';
+import logo from '@/assets/image/login/logo_1.png';
 import Button from '@/components/Button';
 import { useAddBot } from '@/hooks/useBots';
 import { useUiStore } from '@/store/ui';
@@ -28,7 +28,7 @@ const AddBotForm: FC<AddBotFormProps> = ({ onClose }) => {
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [onClose]);
 
-  const handleSubmit = (event: FormEvent) => {
+  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (canSubmit) mutate({ token: token.trim() });
   };
@@ -45,7 +45,6 @@ const AddBotForm: FC<AddBotFormProps> = ({ onClose }) => {
         onClick={(event) => event.stopPropagation()}
         className="relative w-full max-w-100 overflow-hidden rounded-2xl bg-white"
       >
-        <div className="h-24 bg-[#e3eefc]" aria-hidden="true" />
         <button
           type="button"
           aria-label="Close"
@@ -55,12 +54,10 @@ const AddBotForm: FC<AddBotFormProps> = ({ onClose }) => {
           <X className="size-4" />
         </button>
 
-        <div className="-mt-12 flex flex-col items-center px-8 pb-8">
-          <span className="grid size-26 place-items-center rounded-3xl bg-[#0a63ee]">
-            <img src={logo} alt="" className="size-14 brightness-0 invert" />
-          </span>
+        <div className="flex flex-col items-center px-8 pt-8 pb-8">
+          <img src={logo} alt="" className="size-24 object-contain" />
 
-          <h2 className="mt-8 text-2xl font-bold text-[#191b26]">Let&apos;s add a bot</h2>
+          <h2 className="mt-2 text-2xl font-bold text-[#191b26]">Let&apos;s add a bot</h2>
           <p className="mt-3 text-center text-sm leading-relaxed text-[#5c6170]">
             Paste the API key into the field below
             <br />

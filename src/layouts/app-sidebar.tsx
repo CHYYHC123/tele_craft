@@ -1,9 +1,11 @@
-import { useState, type FC } from 'react';
+import { useState, type FC, type MouseEvent } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { NavLink, useLocation } from 'react-router';
 
 import TutorialBanner from '@/components/TutorialBanner';
+import { useBotsQuery } from '@/hooks/useBots';
 import { isNavGroup, NAV_ITEMS } from '@/layouts/nav';
+import { useUiStore } from '@/store/ui';
 import { cn } from '@/utils';
 
 const linkClass = (isActive: boolean) =>
@@ -14,6 +16,8 @@ const linkClass = (isActive: boolean) =>
 
 const AppSidebar: FC = () => {
   const { pathname } = useLocation();
+  const { data: bots = [], isPending } = useBotsQuery();
+  const openAddBot = useUiStore((state) => state.openAddBot);
   const inContent = pathname.startsWith('/content');
   const [contentOpen, setContentOpen] = useState(true);
   const [seenContent, setSeenContent] = useState(inContent);
@@ -24,6 +28,13 @@ const AppSidebar: FC = () => {
   } else if (!inContent && seenContent) {
     setSeenContent(false);
   }
+
+  const handleNavClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (!isPending && bots.length === 0) {
+      event.preventDefault();
+      openAddBot();
+    }
+  };
 
   return (
     <aside className="sticky top-16 flex h-[calc(100vh-4rem)] w-60 shrink-0 flex-col overflow-y-auto border-r border-[#e4e7ee] px-3 py-2">
@@ -51,6 +62,7 @@ const AppSidebar: FC = () => {
                       <NavLink
                         key={child.to}
                         to={child.to}
+                        onClick={handleNavClick}
                         className={({ isActive }) => linkClass(isActive)}
                       >
                         {child.label}
@@ -67,6 +79,7 @@ const AppSidebar: FC = () => {
               key={item.to}
               to={item.to}
               end={item.to === '/'}
+              onClick={handleNavClick}
               className={({ isActive }) => linkClass(isActive)}
             >
               <item.icon className="size-5" strokeWidth={1.8} />

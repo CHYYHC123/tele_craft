@@ -11,6 +11,7 @@ const UserChat: FC = () => {
   return (
     <div className="flex h-[calc(100vh-7rem)] min-h-130 overflow-hidden rounded-2xl bg-white">
       <ChatSidebar
+        botName={bot?.displayName}
         folder={chat.folder}
         counts={chat.counts}
         chats={chat.chats}
