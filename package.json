@@ -1,9 +1,20 @@
 {
-  "name": "my-react-demo",
+  "name": "tele-craft",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.1.0",
   "type": "module",
   "packageManager": "pnpm@9.9.0",
+  "description": "Tele-Craft",
+  "author": "CHY",
+  "license": "MIT",
+  "homepage": "https://tele-craft.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tele-craft/tele-craft.git"
+  },
+  "bugs": {
+    "url": "https://github.com/tele-craft/tele-craft/issues"
+  },
   "scripts": {
     "dev": "vite --host",
     "dev:mock": "vite --host --mode mock",
