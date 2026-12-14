@@ -16,6 +16,9 @@ export const DEFAULT_COMMAND = {
   description: 'Start',
 } as const;
 
+/** 点击发布但草稿不满足发布条件时的提示 */
+export const MENU_PUBLISH_INVALID_MESSAGE = '请先填写有效的命令名称（不能为 /start）';
+
 /** 菜单项没有填写名称 / 描述时，在预览里显示的占位文案 */
 export const MENU_NAME_PLACEHOLDER = 'menu name';
 export const MENU_DESCRIPTION_PLACEHOLDER = 'menu description';

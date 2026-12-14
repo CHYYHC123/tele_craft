@@ -66,34 +66,36 @@ const ButtonMenuEditor: FC<ButtonMenuEditorProps> = ({
         {loading ? (
           <MenuInformationSkeleton />
         ) : selected ? (
-          <MenuInformation
-            button={toMessageConfig(selected)}
-            publishing={menu.isSaving}
-            canPublish={menu.canPublish}
-            canCancel={menu.canCancel}
-            onPublish={menu.publish}
-            onCancel={menu.cancel}
-            onChange={(patch) => menu.updateButton(selected.id, patch)}
-            onSelectImage={(file) => menu.selectImage(selected.id, file)}
-            onAddAction={() => menu.addAction(selected.id)}
-            onUpdateAction={(actionId, patch) => menu.updateAction(selected.id, actionId, patch)}
-            onRemoveAction={(actionId) => menu.removeAction(selected.id, actionId)}
-          />
+          <>
+            <MenuInformation
+              button={toMessageConfig(selected)}
+              publishing={menu.isSaving}
+              canPublish={menu.canPublish}
+              canCancel={menu.canCancel}
+              onPublish={menu.publish}
+              onCancel={menu.cancel}
+              onChange={(patch) => menu.updateButton(selected.id, patch)}
+              onSelectImage={(file) => menu.selectImage(selected.id, file)}
+              onAddAction={() => menu.addAction(selected.id)}
+              onUpdateAction={(actionId, patch) => menu.updateAction(selected.id, actionId, patch)}
+              onRemoveAction={(actionId) => menu.removeAction(selected.id, actionId)}
+            />
+
+            <DispatchStrategyCard
+              value={dispatch.value}
+              menus={dispatch.menus}
+              canSave={dispatch.isDirty}
+              saving={dispatch.isSaving}
+              onToggle={dispatch.setEnabled}
+              onSelectStrategy={dispatch.setStrategy}
+              onSelectDefaultMenu={dispatch.setDefaultMenu}
+              onSave={dispatch.save}
+              loading={loading}
+            />
+          </>
         ) : (
           <EmptyMenuCard canAdd={menu.canAdd} onAdd={menu.addButton} />
         )}
-
-        <DispatchStrategyCard
-          value={dispatch.value}
-          menus={dispatch.menus}
-          canSave={dispatch.isDirty}
-          saving={dispatch.isSaving}
-          onToggle={dispatch.setEnabled}
-          onSelectStrategy={dispatch.setStrategy}
-          onSelectDefaultMenu={dispatch.setDefaultMenu}
-          onSave={dispatch.save}
-          loading={loading}
-        />
       </div>
     </div>
   );

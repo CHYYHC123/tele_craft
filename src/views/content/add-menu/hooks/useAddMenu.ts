@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { toast } from 'sonner';
 
 import { useObjectUrls } from '@/hooks/useObjectUrls';
 import {
@@ -18,6 +19,7 @@ import {
   isMenuDraftDirty,
   menuToDraft,
   toMenuParams,
+  validateMenuDraft,
 } from '@/views/content/add-menu/utils';
 
 type ActionPatch = Partial<Pick<ActionButtonItem, 'name' | 'link'>>;
@@ -129,7 +131,17 @@ export const useAddMenu = (botId: string | undefined, menus: BotMenu[]) => {
   };
 
   const publish = async () => {
-    if (!selected || isSaving || !canPublishMenu(selected, pendingIds.has(selected.id))) return;
+    if (!selected || isSaving) return;
+    const hasPendingImage = pendingIds.has(selected.id);
+    if (!isMenuDraftDirty(selected, hasPendingImage)) {
+      toast.info('当前内容没有改动');
+      return;
+    }
+    const validationError = validateMenuDraft(selected, hasPendingImage, items);
+    if (validationError) {
+      toast.error(validationError);
+      return;
+    }
     const draft = selected;
     const file = pendingFiles.current.get(draft.id);
     try {

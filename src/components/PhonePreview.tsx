@@ -2,6 +2,7 @@ import type { FC, ReactNode } from 'react';
 
 import deviceFrame from '@/assets/image/content/device.png';
 import tgPattern from '@/assets/image/content/tg_bg1.svg';
+import BotAvatar from '@/components/BotAvatar';
 import GradientBackground from '@/components/GradientBackground';
 import PhoneStatusBar from '@/components/PhoneStatusBar';
 import { cn } from '@/utils';
@@ -77,14 +78,10 @@ const PhonePreview: FC<PhonePreviewProps> = (props) => {
               <div className="text-xs leading-tight font-bold text-slate-900">{botName}</div>
               <div className="text-[10px] text-slate-400">bot</div>
             </div>
-            <div
-              className="flex size-8 items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-slate-100"
-              aria-hidden="true"
-            >
-              <div className="flex size-full items-center justify-center bg-gradient-to-tr from-amber-400 to-amber-600 text-[11px] font-bold text-white">
-                💳
-              </div>
-            </div>
+            <BotAvatar
+              name={typeof botName === 'string' ? botName : undefined}
+              className="size-8"
+            />
           </div>
 
           {/* 聊天区：canvas 渐变壁纸 */}

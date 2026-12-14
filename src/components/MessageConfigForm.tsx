@@ -50,16 +50,16 @@ const MessageConfigForm: FC<MessageConfigFormProps> = ({
       <FormRow label="Name">
         <div className="grid grid-cols-2 gap-3">
           <input
-            aria-label="Menu name"
-            placeholder="menu name"
+            aria-label="Button name"
+            placeholder="Button name"
             maxLength={nameMaxLength}
             value={value.name}
             onChange={(event) => onChange({ name: event.target.value })}
             className={INPUT_CLASS}
           />
           <input
-            aria-label="Menu description"
-            placeholder="menu description"
+            aria-label="Button description"
+            placeholder="Button description"
             maxLength={menuDescriptionMaxLength}
             value={value.menuDescription}
             onChange={(event) => onChange({ menuDescription: event.target.value })}

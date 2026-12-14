@@ -1,5 +1,5 @@
 import { useRef, useState, type FC } from 'react';
-import { CircleHelp, Image as ImageIcon } from 'lucide-react';
+import { CheckCheck, CircleHelp, Image as ImageIcon } from 'lucide-react';
 
 import ActionButtonsField from '@/components/ActionButtonsField';
 import Button from '@/components/Button';
@@ -141,6 +141,16 @@ const GraphicEditor: FC<GraphicEditorProps> = ({
         wallpaperColors={TELEGRAM_WALLPAPER_COLORS}
         botName={botName ?? <Skeleton className="mx-auto h-3 w-16" />}
       >
+        <div className="mb-2 flex justify-end">
+          <div className="inline-flex items-baseline gap-1.5 rounded-2xl rounded-br-sm bg-[#e2f7cb] px-2.5 py-1 shadow-xs">
+            <span className="text-[11px] font-medium text-[#1d63b8]">/start</span>
+            <span className="inline-flex items-center gap-0.5 text-[9px] text-[#4fae4e]">
+              {PREVIEW_TIME}
+              <CheckCheck className="size-3" aria-hidden="true" />
+            </span>
+          </div>
+        </div>
+
         <MessageBubble
           text={description}
           loading={loading}

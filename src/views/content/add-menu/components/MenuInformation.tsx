@@ -12,7 +12,6 @@ import {
 interface MenuInformationProps {
   item: MessageConfig;
   publishing: boolean;
-  canPublish: boolean;
   canCancel: boolean;
   onPublish: () => void;
   onCancel: () => void;
@@ -30,7 +29,6 @@ interface MenuInformationProps {
 const MenuInformation: FC<MenuInformationProps> = ({
   item,
   publishing,
-  canPublish,
   canCancel,
   onPublish,
   onCancel,
@@ -49,7 +47,7 @@ const MenuInformation: FC<MenuInformationProps> = ({
           >
             Cancel
           </Button>
-          <Button className="rounded-lg" disabled={!canPublish || publishing} onClick={onPublish}>
+          <Button className="rounded-lg" disabled={publishing} onClick={onPublish}>
             {publishing ? 'Publishing...' : 'Save and publish'}
           </Button>
         </div>

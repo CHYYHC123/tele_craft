@@ -10,8 +10,8 @@ interface EmptyMenuCardProps {
 const EmptyMenuCard: FC<EmptyMenuCardProps> = ({ canAdd, onAdd }) => {
   return (
     <section className="w-full min-w-0 rounded-2xl bg-white p-6">
-      <p className="text-xl font-bold">No custom menu configured yet.</p>
-      <p className="text-sm">
+      <p className="text-base font-semibold text-[#191b26]">No custom menu configured yet.</p>
+      <p className="mt-1.5 text-xs leading-relaxed text-[#5c6170]">
         Add quick-reply buttons on the left to build a bottom menu bar for your bot—helping users
         tap common actions instead of typing from scratch.
       </p>

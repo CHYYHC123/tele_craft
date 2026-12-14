@@ -34,11 +34,11 @@ interface CommandTextProps {
   description: string;
 }
 
-/** 一行命令：加粗的 /命令 + 灰色说明 */
+/** 一行命令：加粗的 /命令 在上，灰色说明在下 */
 const CommandText: FC<CommandTextProps> = ({ name, description }) => (
-  <span className="flex min-w-0 items-baseline gap-1.5">
-    <span className="shrink-0 text-[11px] font-semibold text-[#191b26]">/{name}</span>
-    <span className="truncate text-[10px] text-[#a0a5b1]">{description}</span>
+  <span className="flex min-w-0 flex-col">
+    <span className="truncate text-[11px] leading-tight font-semibold text-[#191b26]">/{name}</span>
+    <span className="truncate text-[10px] leading-tight text-[#a0a5b1]">{description}</span>
   </span>
 );
 
@@ -137,7 +137,7 @@ const MenuPopup: FC<MenuPopupProps> = ({
           <button
             type="button"
             onClick={onAdd}
-            className="flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1.5 text-[11px] font-medium text-[#3b3f4d]"
+            className="flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1.5 text-[11px] font-medium text-[#3b3f4d] transition-colors duration-150 hover:bg-[#f0f2f6] hover:text-[#191b26]"
           >
             <Plus className="size-3.5" strokeWidth={2} aria-hidden="true" />
             {hasItems ? 'Add' : 'Add menu'}

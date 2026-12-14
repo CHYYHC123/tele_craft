@@ -1,7 +1,7 @@
 import type { FC } from 'react';
-import { ChevronDown } from 'lucide-react';
 
 import Button from '@/components/Button';
+import Select from '@/components/Select';
 import Skeleton from '@/components/Skeleton';
 import Switch from '@/components/Switch';
 import type { BotMenu, MenuStrategy, MenuStrategyType } from '@/types/bot';
@@ -84,12 +84,12 @@ const DispatchStrategyCard: FC<DispatchStrategyCardProps> = ({
                   onChange={() => onSelectStrategy(item.id)}
                   className="size-4 cursor-pointer accent-[#2F6EFF] disabled:cursor-not-allowed"
                 />
-                <span
+                {/* <span
                   className="grid size-5 place-items-center rounded border border-[#c9cedb] text-[#5c6170]"
                   aria-hidden="true"
                 >
                   <item.icon className="size-3.5" strokeWidth={1.8} />
-                </span>
+                </span> */}
                 {item.label}
               </label>
             ))}
@@ -98,27 +98,21 @@ const DispatchStrategyCard: FC<DispatchStrategyCardProps> = ({
           <div className="mt-4">
             {strategy === 'command' ? (
               <>
-                <div className="relative">
-                  <select
-                    aria-label="Default /menu command"
-                    disabled={!enabled}
-                    value={selectedMenuId ?? ''}
-                    onChange={(event) => onSelectDefaultMenu(event.target.value || null)}
-                    className="h-10 w-full cursor-pointer appearance-none rounded-lg border border-[#e4e7ee] bg-white pr-9 pl-3 text-sm outline-none focus:border-[#2F6EFF] disabled:cursor-not-allowed disabled:bg-[#f5f6f9] disabled:text-[#8a90a0]"
-                  >
-                    <option value="">Default /menu command</option>
-                    {menus.map((menu) => (
-                      <option key={menu.id} value={menu.id}>
-                        /{menu.command}
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown
-                    className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-[#8a90a0]"
-                    strokeWidth={1.8}
-                    aria-hidden="true"
-                  />
-                </div>
+                <Select
+                  disabled={!enabled}
+                  value={selectedMenuId ?? ''}
+                  onChange={(value) => onSelectDefaultMenu(value || null)}
+                  options={[
+                    { value: '', label: '/start' },
+                    ...menus.map((menu) => ({
+                      value: menu.id,
+                      label: `/${menu.command}`,
+                    })),
+                  ]}
+                  className="w-full"
+                  triggerClassName="h-10 w-full justify-between rounded-lg border border-[#e4e7ee] bg-white px-3 text-sm font-normal text-[#191b26] opacity-100 hover:border-[#c9cedb] aria-expanded:border-[#2F6EFF] disabled:bg-[#f5f6f9] disabled:text-[#8a90a0]"
+                  menuClassName="w-full"
+                />
                 <p className="mt-1.5 text-xs text-[#5c6170]">
                   Users who send /menu get the reply of the selected command.
                 </p>

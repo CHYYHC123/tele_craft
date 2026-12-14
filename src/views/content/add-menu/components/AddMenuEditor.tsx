@@ -54,7 +54,6 @@ const AddMenuEditor: FC<AddMenuEditorProps> = ({ botId, botName, menus, loading 
         <MenuInformation
           item={toMessageConfig(selected)}
           publishing={menu.isSaving}
-          canPublish={menu.canPublish}
           canCancel={menu.canCancel}
           onPublish={menu.publish}
           onCancel={menu.cancel}

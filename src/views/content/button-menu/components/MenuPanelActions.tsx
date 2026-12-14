@@ -4,7 +4,7 @@ import Button from '@/components/Button';
 
 interface MenuPanelActionsProps {
   publishing: boolean;
-  canPublish: boolean;
+  canPublish?: boolean;
   canCancel: boolean;
   onPublish: () => void;
   onCancel: () => void;
@@ -12,7 +12,6 @@ interface MenuPanelActionsProps {
 
 const MenuPanelActions: FC<MenuPanelActionsProps> = ({
   publishing,
-  canPublish,
   canCancel,
   onPublish,
   onCancel,
@@ -27,7 +26,7 @@ const MenuPanelActions: FC<MenuPanelActionsProps> = ({
       >
         Cancel
       </Button>
-      <Button className="rounded-lg" disabled={!canPublish || publishing} onClick={onPublish}>
+      <Button className="rounded-lg" disabled={publishing} onClick={onPublish}>
         {publishing ? 'Publishing...' : 'Save and publish'}
       </Button>
     </div>

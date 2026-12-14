@@ -1,4 +1,5 @@
 import type { FC, ReactNode } from 'react';
+import { ArrowUpRight } from 'lucide-react';
 
 import Skeleton from '@/components/Skeleton';
 import { cn } from '@/utils';
@@ -63,9 +64,14 @@ const MessageBubble: FC<MessageBubbleProps> = ({
           {actions.map((label, index) => (
             <li
               key={index}
-              className="truncate rounded-lg bg-[#6fae8e] py-1.5 text-center text-[11px] text-white"
+              className="relative truncate rounded-lg bg-[#6fae8e] px-5 py-1.5 text-center text-[11px] text-white"
             >
               {label}
+              <ArrowUpRight
+                className="absolute top-1 right-1.5 size-3 opacity-90"
+                strokeWidth={2.2}
+                aria-hidden="true"
+              />
             </li>
           ))}
         </ul>

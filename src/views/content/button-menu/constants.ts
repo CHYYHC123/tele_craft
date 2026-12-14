@@ -29,7 +29,7 @@ export interface DispatchChannelConfig {
 
 /** 下发渠道（对应 strategy 的三个取值），顺序即展示顺序 */
 export const DISPATCH_CHANNELS: DispatchChannelConfig[] = [
-  { id: 'command', label: '/menu', icon: Terminal },
+  { id: 'command', label: 'menu', icon: Terminal },
   { id: 'keyboard', label: 'Button menu', icon: LayoutGrid },
   { id: 'message', label: 'message', icon: MessageSquare },
 ];

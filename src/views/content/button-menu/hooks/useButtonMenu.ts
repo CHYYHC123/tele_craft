@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { toast } from 'sonner';
 
 import { useObjectUrls } from '@/hooks/useObjectUrls';
 import {
@@ -28,6 +29,7 @@ import {
   pinDrafts,
   toKeyboardParams,
   toLayoutIds,
+  validateButtonDraft,
 } from '@/views/content/button-menu/utils';
 
 type ActionPatch = Partial<Pick<ActionButtonItem, 'name' | 'link'>>;
@@ -137,11 +139,15 @@ export const useButtonMenu = (botId: string | undefined, savedRows: KeyboardButt
   };
 
   const publish = async () => {
-    if (
-      !selected ||
-      isSaving ||
-      !canPublishButton(selected, pendingIds.has(selected.id), buttons)
-    ) {
+    if (!selected || isSaving) return;
+    const hasPendingImage = pendingIds.has(selected.id);
+    if (!isButtonDirty(selected, hasPendingImage)) {
+      toast.info('当前内容没有改动');
+      return;
+    }
+    const validationError = validateButtonDraft(selected, hasPendingImage, buttons);
+    if (validationError) {
+      toast.error(validationError);
       return;
     }
     const draft = selected;

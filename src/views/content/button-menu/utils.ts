@@ -88,6 +88,46 @@ export const isButtonDirty = (draft: MenuButtonItem, pendingImage: boolean): boo
   return JSON.stringify(next) !== JSON.stringify(saved);
 };
 
+/** 前端完整表单校验：通过返回 null，否则返回具体的中文错误提示 */
+export const validateButtonDraft = (
+  draft: MenuButtonItem,
+  pendingImage: boolean,
+  others: MenuButtonItem[],
+): string | null => {
+  const text = draft.name.trim();
+  if (!text) return '请填写按钮名称（Menu name）';
+  if (text.startsWith('/')) return '按钮名称不能以 / 开头';
+  if (others.some((item) => item.id !== draft.id && item.name.trim() === text)) {
+    return `按钮「${text}」已存在，请更换其他名称`;
+  }
+
+  if (draft.messageType === 'graphic' && !pendingImage && !draft.image?.url) {
+    return '图文消息请先上传一张图片';
+  }
+  if (draft.messageType === 'text' && !draft.description.trim()) {
+    return '文本消息请填写消息正文（Description）';
+  }
+  if (draft.messageType === 'link') {
+    const link = draft.link.trim();
+    if (!link) return '链接消息请填写跳转链接';
+    if (!HTTP_URL.test(link)) return '跳转链接必须以 http:// 或 https:// 开头';
+  } else {
+    const filledButtons = draft.actions.filter((item) => item.name.trim() || item.link.trim());
+    for (let i = 0; i < filledButtons.length; i += 1) {
+      const button = filledButtons[i];
+      const name = button.name.trim();
+      const link = button.link.trim();
+      if (!name) return `第 ${i + 1} 个操作按钮请填写按钮名称`;
+      if (name.length > 64) return `第 ${i + 1} 个操作按钮名称不能超过 64 个字符`;
+      if (!HTTP_URL.test(link)) {
+        return `第 ${i + 1} 个操作按钮链接必须以 http:// 或 https:// 开头`;
+      }
+    }
+  }
+
+  return null;
+};
+
 /** 可以提交：有改动，且名称（唯一、不以 / 开头）和当前消息类型的必填内容都在 */
 export const canPublishButton = (
   draft: MenuButtonItem,
@@ -95,13 +135,7 @@ export const canPublishButton = (
   others: MenuButtonItem[],
 ): boolean => {
   if (!isButtonDirty(draft, pendingImage)) return false;
-  const text = draft.name.trim();
-  if (!text || text.startsWith('/')) return false;
-  if (others.some((item) => item.id !== draft.id && item.name.trim() === text)) return false;
-  if (draft.messageType === 'graphic' && !pendingImage && !draft.image?.url) return false;
-  if (draft.messageType === 'text' && !draft.description.trim()) return false;
-  if (draft.messageType === 'link' && !HTTP_URL.test(draft.link.trim())) return false;
-  return true;
+  return validateButtonDraft(draft, pendingImage, others) === null;
 };
 
 /** 布局接口的请求体：只带已保存的按钮 id，未保存的草稿不参与 */
