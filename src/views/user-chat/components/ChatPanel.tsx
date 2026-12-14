@@ -37,6 +37,7 @@ const ChatPanel: FC<ChatPanelProps> = ({ botId, botName, botUsername, chat, onSt
         hasMore={panel.hasMore}
         loadingOlder={panel.isLoadingOlder}
         onLoadOlder={panel.loadOlder}
+        onRetry={panel.retry}
       />
       <ChatComposer
         disabled={chat.status === 'closed'}

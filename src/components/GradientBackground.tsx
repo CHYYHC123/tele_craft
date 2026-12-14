@@ -17,6 +17,8 @@ interface GradientBackgroundProps {
   pattern?: string;
   /** 图案层不透明度，0 ~ 1 */
   patternOpacity?: number;
+  /** 图案平铺宽度（CSS px）；不传时按容器宽度铺满，宽屏场景可传固定值做细腻平铺 */
+  patternTileWidth?: number;
   /** 附加样式；根节点已是 relative，不要再传 absolute/fixed 等定位类，需要定位请在外层包一层 */
   className?: string;
 }
@@ -24,13 +26,14 @@ interface GradientBackgroundProps {
 /**
  * 基于 canvas 的聊天壁纸：
  * 1. 渐变层：小尺寸像素绘制，依赖 CSS 拉伸与浏览器平滑插值
- * 2. 图案层（可选）：SVG 按容器宽度铺满、向下平铺，按设备像素比绘制保证清晰
+ * 2. 图案层（可选）：SVG 按容器宽度或指定宽度平铺，按设备像素比绘制保证清晰
  */
 const GradientBackground: FC<GradientBackgroundProps> = ({
   colors,
   resolution = 50,
   pattern,
   patternOpacity = 0.5,
+  patternTileWidth,
   className,
 }) => {
   const gradientRef = useRef<HTMLCanvasElement>(null);
@@ -70,7 +73,7 @@ const GradientBackground: FC<GradientBackgroundProps> = ({
         image.naturalWidth && image.naturalHeight
           ? image.naturalHeight / image.naturalWidth
           : FALLBACK_PATTERN_ASPECT;
-      const tileWidth = canvas.width;
+      const tileWidth = patternTileWidth ? Math.round(patternTileWidth * ratio) : canvas.width;
       const tileHeight = Math.round(tileWidth * aspect);
 
       // 部分浏览器（如 Firefox）绘制没有固有尺寸的 SVG 时需要显式指定 image 尺寸
@@ -78,7 +81,9 @@ const GradientBackground: FC<GradientBackgroundProps> = ({
       image.height = tileHeight;
 
       for (let y = 0; y < canvas.height; y += tileHeight) {
-        ctx.drawImage(image, 0, y, tileWidth, tileHeight);
+        for (let x = 0; x < canvas.width; x += tileWidth) {
+          ctx.drawImage(image, x, y, tileWidth, tileHeight);
+        }
       }
     };
 
@@ -96,7 +101,7 @@ const GradientBackground: FC<GradientBackgroundProps> = ({
       image.onload = null;
       observer.disconnect();
     };
-  }, [pattern]);
+  }, [pattern, patternTileWidth]);
 
   return (
     <div aria-hidden className={cn('relative isolate size-full overflow-hidden', className)}>

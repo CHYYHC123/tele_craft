@@ -27,12 +27,12 @@ const ChatHeader: FC<ChatHeaderProps> = ({ chat, subscriber, botUsername, onStat
   const name = getChatName(chat);
 
   return (
-    <header className="flex items-center justify-between gap-4 border-b border-[#e4e7ee] px-6 py-3">
-      <div className="flex min-w-0 items-center gap-3">
-        <ChatAvatar name={name} tone={getAvatarTone(chat.telegramUserId)} className="size-10" />
+    <header className="flex items-center justify-between gap-4 px-4 pt-3 pb-1">
+      <div className="flex min-w-0 items-center gap-2.5 rounded-full bg-white/85 py-1.5 pr-4 pl-1.5 shadow-sm ring-1 ring-black/5 backdrop-blur-md">
+        <ChatAvatar name={name} tone={getAvatarTone(chat.telegramUserId)} className="size-9" />
         <div className="min-w-0">
-          <h2 className="truncate text-sm font-semibold">{name}</h2>
-          <p className="truncate text-xs text-[#5c6170]">
+          <h2 className="truncate text-sm leading-tight font-semibold text-[#191b26]">{name}</h2>
+          <p className="truncate text-xs leading-tight text-[#5c6170]">
             via {botUsername}
             {isMuted ? ' · Muted' : null}
             {subscriber?.unsubscribedAt ? ' · Blocked the bot' : null}
@@ -40,7 +40,7 @@ const ChatHeader: FC<ChatHeaderProps> = ({ chat, subscriber, botUsername, onStat
         </div>
       </div>
 
-      <div className="relative flex items-center gap-1">
+      <div className="relative flex items-center gap-0.5 rounded-full bg-white/85 px-1.5 py-1 shadow-sm ring-1 ring-black/5 backdrop-blur-md">
         {isMuted ? (
           <button
             type="button"

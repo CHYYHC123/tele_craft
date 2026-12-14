@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, type FC } from 'react';
-import { CheckCheck } from 'lucide-react';
+import { CheckCheck, CircleAlert, Clock } from 'lucide-react';
 
 import { cn } from '@/utils';
 import BotAvatar from '@/components/BotAvatar';
@@ -22,6 +22,7 @@ interface MessageListProps {
   hasMore: boolean;
   loadingOlder: boolean;
   onLoadOlder: () => void;
+  onRetry?: (clientMessageId: string) => void;
 }
 
 interface MessageContentProps {
@@ -62,6 +63,7 @@ const MessageList: FC<MessageListProps> = ({
   hasMore,
   loadingOlder,
   onLoadOlder,
+  onRetry,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const stickRef = useRef(true);
@@ -138,7 +140,13 @@ const MessageList: FC<MessageListProps> = ({
 
         return (
           <div key={message.id}>
-            {newDay ? <p className="my-6 text-center text-sm text-[#8a90a0]">{dateLabel}</p> : null}
+            {newDay ? (
+              <div className="my-6 flex justify-center">
+                <span className="rounded-full bg-black/25 px-3 py-0.5 text-xs font-medium text-white backdrop-blur-xs">
+                  {dateLabel}
+                </span>
+              </div>
+            ) : null}
 
             <div
               className={cn(
@@ -159,8 +167,8 @@ const MessageList: FC<MessageListProps> = ({
 
               <div
                 className={cn(
-                  'max-w-[70%] rounded-2xl px-3 py-2',
-                  isBot ? 'bg-[#e2f7cb]' : 'bg-[#f3f4f6]',
+                  'max-w-[70%] rounded-2xl px-3 py-2 shadow-xs',
+                  isBot ? 'bg-[#e2f7cb]' : 'bg-white',
                 )}
               >
                 {isGroupStart ? (
@@ -181,9 +189,27 @@ const MessageList: FC<MessageListProps> = ({
                   )}
                 >
                   {formatMessageTime(message.createdAt)}
-                  {isBot ? <CheckCheck className="size-3.5" aria-label="Sent" /> : null}
+                  {isBot ? (
+                    message.localStatus === 'sending' ? (
+                      <Clock className="size-3" aria-label="Sending" />
+                    ) : message.localStatus === 'failed' ? null : (
+                      <CheckCheck className="size-3.5" aria-label="Sent" />
+                    )
+                  ) : null}
                 </p>
               </div>
+
+              {isBot && message.localStatus === 'failed' && message.clientMessageId ? (
+                <button
+                  type="button"
+                  aria-label="Message failed to send, click to retry"
+                  title="发送失败，点击重发"
+                  onClick={() => onRetry?.(message.clientMessageId as string)}
+                  className="mb-1.5 grid size-6 shrink-0 cursor-pointer place-items-center rounded-full text-[#ef4444] transition-transform hover:scale-110"
+                >
+                  <CircleAlert className="size-5" strokeWidth={2} />
+                </button>
+              ) : null}
             </div>
           </div>
         );

@@ -135,6 +135,8 @@ export interface SendChatVariables {
   text: string;
   /** 有值时发送图片消息：先上传再发送 */
   file?: File;
+  /** 可选前端唯一 id；传入时用于乐观更新匹配与失败重试幂等 */
+  clientMessageId?: string;
 }
 
 /**
@@ -145,8 +147,8 @@ export const useSendChatMessage = (botId: string | undefined, chatId: string | u
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ text, file }: SendChatVariables) => {
-      const clientMessageId = `c-${crypto.randomUUID()}`;
+    mutationFn: async ({ text, file, clientMessageId: passedId }: SendChatVariables) => {
+      const clientMessageId = passedId ?? `c-${crypto.randomUUID()}`;
       if (!file) {
         return sendChatMessage(botId as string, chatId as string, {
           type: 'text',

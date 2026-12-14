@@ -73,6 +73,8 @@ export interface ChatMessage {
   telegramMessageId: number;
   clientMessageId: string | null;
   createdAt: string;
+  /** 仅前端乐观更新使用：sending 发送中 / failed 发送失败；服务端返回的消息无此字段 */
+  localStatus?: 'sending' | 'failed';
 }
 
 /**
