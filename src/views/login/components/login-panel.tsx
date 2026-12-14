@@ -3,6 +3,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import { RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 
+import Button from '@/components/Button';
 import tgIcon from '@/assets/image/login/tg.svg';
 import type { TelegramProfile } from '@/types/auth';
 import { getUserDisplayName } from '@/utils/user';
@@ -55,15 +56,16 @@ const LoginPanel: FC = () => {
           Log in
         </h1>
         <p className="mt-2 text-sm text-neutral-500">Welcome to TeleCraft robot</p>
-        <button
-          type="button"
+        <Button
+          variant="primary"
+          size="lg"
           onClick={login}
           disabled={!ready || pending}
-          className="mt-8 flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#2F6EFF] text-[15px] font-medium text-white disabled:cursor-not-allowed disabled:opacity-60"
+          icon={<img src={tgIcon} alt="" className="size-5" />}
+          className="mt-8 w-full rounded-lg"
         >
-          <img src={tgIcon} alt="" className="size-5" />
           Log in via telegram
-        </button>
+        </Button>
 
         <h2 className="mt-8 text-sm font-semibold text-neutral-900">
           Can’t open Telegram on this device?

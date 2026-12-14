@@ -1,0 +1,50 @@
+---
+description: 微交互与动画规范（写通用组件时参考）
+globs: src/**/*.{tsx,css}
+alwaysApply: false
+---
+
+# 微交互与动画
+
+写交互组件（按钮、弹层、Tooltip、下拉等）时遵循下面 7 条，让动画更自然。核心：界面要“即时回应”用户操作。
+
+## 1. 按钮按下给反馈
+
+`:active` 时轻微缩小到 `0.97`，让界面像在“听”用户说话。所有操作尽快给反馈（loading / success 态）。
+
+```css
+.btn:active { transform: scale(0.97); }
+```
+
+## 2. 不要从 scale(0) 入场
+
+入场缩放起点用 `0.9+`（推荐 `0.93`），不要从 `0` 开始——`0` 像凭空出现，更高的初始值更接近真实世界，更柔和自然。
+
+## 3. 连续 Tooltip 不要重复延迟
+
+Tooltip 首次出现要有延迟防误触；但一个已打开后，移到同组其他 Tooltip 应**无延迟、无动画**。用 Radix / Base UI 时靠 `data-instant` 关闭后续动画：
+
+```css
+.tooltip[data-instant] { transition-duration: 0ms; }
+```
+
+## 4. 选对缓动（最重要）
+
+入场/出场一律用 `ease-out`（开头快、给人响应感），不要用 `ease-in`。内置曲线通常太弱，优先用自定义 ease-out（参考 easings.co）。UI 动画不要用 `ease-in`。
+
+## 5. 弹层要“origin-aware”
+
+Popover / 下拉从**触发点**缩放展开，别用默认的 `center`。Radix / Base UI 用 CSS 变量自动设置正确原点：
+
+```css
+.radix { transform-origin: var(--radix-dropdown-menu-content-transform-origin); }
+.baseui { transform-origin: var(--transform-origin); }
+```
+
+## 6. 动画要快
+
+UI 动画时长一般 `< 300ms`（如 select 用 180ms 比 400ms 更跟手）。更快的 spinner 让人觉得加载更快。每天高频出现的交互，宁可去掉动画，别让它变烦、显慢。
+
+## 7. 实在不行加点 blur
+
+试过多种缓动/时长仍别扭时，给过渡加 `filter: blur(2px)`，用模糊掩盖瑕疵、桥接新旧状态，让交叉淡入更顺滑。

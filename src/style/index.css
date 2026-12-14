@@ -2,12 +2,37 @@
 @import './fonts.css';
 
 @theme {
+  /* ===== 品牌色（真源：DESIGN.md 「## Colors」）=====
+   * 用法：bg-primary / text-neutral / border-tertiary 等 Tailwind 工具类 */
+
+  /* Telegram 行动蓝：高意图主 CTA、激活态、重点图标 */
+  --color-primary: #007aff;
+  /* 晴空青蓝：品牌背景底色、Hero 容器表面、轮播高亮 */
+  --color-secondary: #4fa8e8;
+  /* 冷调浅石板中性：次级表面、QR 底板、禁用层、输入框底 */
+  --color-tertiary: #f3f7fa;
+  /* 深墨炭灰：正文排版、QR 矩阵、高对比结构文字（替代纯黑） */
+  --color-neutral: #1e242b;
+
+  /* ===== 玻璃拟态辅助色（仅用于青蓝 Hero 侧的半透明白洗）===== */
+  /* 玻璃卡片填充 */
+  --color-glass: rgb(255 255 255 / 0.28);
+  /* 玻璃圆钮/导航胶囊默认态 */
+  --color-glass-subtle: rgb(255 255 255 / 0.2);
+  /* 玻璃圆钮 hover 态 */
+  --color-glass-strong: rgb(255 255 255 / 0.4);
+  /* 玻璃卡片顶部发丝描边 */
+  --color-glass-border: rgb(255 255 255 / 0.45);
+
   --font-sans:
     'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue',
     'Noto Sans', Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
     'Noto Color Emoji';
   --font-display:
     'SF Pro Display', 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* 自定义 ease-out：比内置曲线更有劲，用于 UI 入场/出场与按压反馈 */
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
